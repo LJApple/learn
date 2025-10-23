@@ -1,0 +1,20 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const controllers_1 = require("../controllers");
+const auth_1 = require("../middleware/auth");
+const validation_1 = require("../middleware/validation");
+const rateLimit_1 = require("../middleware/rateLimit");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate);
+router.get('/conversations', validation_1.validatePagination, controllers_1.chatController.getConversations);
+router.post('/conversations', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.chat), (0, validation_1.validate)(validation_1.validationSchemas.createConversation), controllers_1.chatController.createConversation);
+router.get('/conversations/:conversationId', (0, validation_1.validate)(validation_1.validationSchemas.getConversation), validation_1.validatePagination, controllers_1.chatController.getConversation);
+router.put('/conversations/:conversationId', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.general), (0, validation_1.validate)(validation_1.validationSchemas.updateConversation), controllers_1.chatController.updateConversation);
+router.delete('/conversations/:conversationId', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.general), (0, validation_1.validate)(validation_1.validationSchemas.deleteConversation), controllers_1.chatController.deleteConversation);
+router.post('/conversations/:conversationId/messages', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.chat), (0, validation_1.validate)(validation_1.validationSchemas.sendMessage), controllers_1.chatController.sendMessage);
+router.post('/conversations/:conversationId/messages/stream', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.chat), (0, validation_1.validate)(validation_1.validationSchemas.sendMessage), controllers_1.chatController.sendMessageStream);
+router.delete('/conversations/:conversationId/messages/:messageId', (0, rateLimit_1.rateLimit)(rateLimit_1.rateLimitConfigs.general), (0, validation_1.validate)(validation_1.validationSchemas.deleteMessage), controllers_1.chatController.deleteMessage);
+router.get('/search/messages', validation_1.validatePagination, (0, validation_1.validate)(validation_1.validationSchemas.searchMessages), controllers_1.chatController.searchMessages);
+exports.default = router;
+//# sourceMappingURL=chatRoutes.js.map
